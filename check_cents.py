@@ -65,7 +65,7 @@ def main() -> None:
     current = fetch_cent_casa_rows()
     previous = json.loads(STATE_FILE.read_text(encoding="utf-8")) if STATE_FILE.exists() else []
 
-    if current != previous:
+    if True:
         STATE_FILE.write_text(
             json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8"
         )
