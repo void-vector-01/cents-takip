@@ -2,7 +2,7 @@ name: Monitor CEnT@HOME Dates
 
 on:
   schedule:
-    - cron: "*/20 7-17 * * 1-5"
+    - cron: "*/10 7-17 * * 1-6"
   workflow_dispatch:
 
 permissions:
