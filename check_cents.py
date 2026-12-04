@@ -65,3 +65,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    notify_telegram("Test bildirimi: CEnT@HOME takip botu calisiyor!")
