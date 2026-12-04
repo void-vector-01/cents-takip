@@ -1,6 +1,8 @@
+from datetime import datetime
 import json
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 import requests
 
@@ -79,8 +81,13 @@ def main() -> None:
         print(f"Güncellendi. Kayıt sayısı: {len(current)}")
     else:
         print(f"Değişiklik yok. Kayıt sayısı: {len(current)}")
+        now_tr = datetime.now(ZoneInfo("Europe/Istanbul"))
+        if now_tr.hour == 9 and now_tr.minute < 5:
+            notify_telegram(
+                f"CEnT@HOME Monitor Aktif ({now_tr.strftime('%d.%m.%Y %H:%M')} TR) — "
+                f"Takip edilen kayıt sayısı: {len(current)}"
+            )
 
 
 if __name__ == "__main__":
     main()
-    
