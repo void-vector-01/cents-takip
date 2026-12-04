@@ -16,7 +16,6 @@ def notify_telegram(message: str) -> None:
         json={"chat_id": CHAT_ID, "text": message, "disable_web_page_preview": True},
         timeout=15,
     )
-    print("TELEGRAM CEVAP:", resp.status_code, resp.text)
 
 
 def get_cent_home_rows() -> list[str]:
