@@ -9,12 +9,30 @@ BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 STATE_FILE = Path("cent_home_dates.json")
 
+STATUS_MAP = {
+    "disponibile": "Available",
+    "esaurito": "Full",
+    "posti esauriti": "Full",
+    "non disponibile": "Unavailable",
+    "chiuso": "Closed",
+    "aperto": "Open",
+}
+
+
+def translate_status(stato: str) -> str:
+    cleaned = " ".join(stato.split())
+    return STATUS_MAP.get(cleaned.lower(), cleaned)
+
 
 def notify_telegram(message: str) -> None:
     api_url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     requests.post(
         api_url,
-        json={"chat_id": CHAT_ID, "text": message, "disable_web_page_preview": True},
+        json={
+            "chat_id": CHAT_ID,
+            "text": message,
+            "disable_web_page_preview": True,
+        },
         timeout=15,
     )
 
@@ -51,10 +69,11 @@ def main() -> None:
         STATE_FILE.write_text(
             json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        lines = ["CEnT@CASA takviminde değişiklik algılandı:"]
+        lines = ["CEnT@HOME schedule update detected:"]
         for item in current[:15]:
+            status_en = translate_status(item["stato"])
             lines.append(
-                f"• {item['data_test']} | {item['universita']} ({item['citta']}) - {item['stato']}"
+                f"- {item['data_test']} | {item['universita']} - {status_en}"
             )
         notify_telegram("\n".join(lines))
         print(f"Güncellendi. Kayıt sayısı: {len(current)}")
