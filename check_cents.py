@@ -69,7 +69,7 @@ def main() -> None:
         STATE_FILE.write_text(
             json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        lines = ["CEnT@HOME Takviminde Değişiklik Algılandı:"]
+        lines = ["CEnT@HOME Değişiklik Algılandı:"]
         for item in current[:15]:
             status_en = translate_status(item["stato"])
             lines.append(
