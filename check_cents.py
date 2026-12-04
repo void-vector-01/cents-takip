@@ -11,11 +11,12 @@ STATE_FILE = "cent_home_dates.json"
 
 def notify_telegram(message: str) -> None:
     api_url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    requests.post(
+    resp = requests.post(
         api_url,
         json={"chat_id": CHAT_ID, "text": message, "disable_web_page_preview": True},
         timeout=15,
     )
+    print("TELEGRAM CEVAP:", resp.status_code, resp.text)
 
 
 def get_cent_home_rows() -> list[str]:
