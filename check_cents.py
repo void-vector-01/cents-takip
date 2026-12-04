@@ -1,68 +1,68 @@
 import json
 import os
+from pathlib import Path
+from bs4 import BeautifulSoup
 import requests
-from playwright.sync_api import sync_playwright
 
 URL = os.environ["TARGET_URL"]
 BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
-STATE_FILE = "cent_home_dates.json"
+STATE_FILE = Path("cent_home_dates.json")
 
 
 def notify_telegram(message: str) -> None:
     api_url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    resp = requests.post(
+    requests.post(
         api_url,
         json={"chat_id": CHAT_ID, "text": message, "disable_web_page_preview": True},
         timeout=15,
     )
 
 
-def get_cent_home_rows() -> list[str]:
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        page.goto(URL, wait_until="networkidle", timeout=45000)
-        page.wait_for_timeout(3000)
+def fetch_cent_casa_rows() -> list[dict[str, str]]:
+    resp = requests.get(URL, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "html.parser")
 
-        rows = page.locator("table tr").all_inner_texts()
-        browser.close()
-
-    # Sadece CEnT@HOME geçen satırları temizleyip filtrele
-    filtered = []
-    for row in rows:
-        clean = " | ".join(line.strip() for line in row.splitlines() if line.strip())
-        if "cent@home" in clean.lower() or "cent-s@home" in clean.lower():
-            filtered.append(clean)
-
-    return sorted(set(filtered))
+    rows: list[dict[str, str]] = []
+    for tr in soup.select("table tr"):
+        cols = [td.get_text(" ", strip=True) for td in tr.find_all(["td", "th"])]
+        if len(cols) >= 8 and "CASA" in cols[0].upper():
+            rows.append(
+                {
+                    "modalita": cols[0],
+                    "universita": cols[1],
+                    "regione": cols[2],
+                    "citta": cols[3],
+                    "fine_iscrizioni": cols[4],
+                    "posti": cols[5],
+                    "stato": cols[6],
+                    "data_test": cols[7],
+                }
+            )
+    return rows
 
 
 def main() -> None:
-    current_rows = get_cent_home_rows()
+    current = fetch_cent_casa_rows()
+    previous = json.loads(STATE_FILE.read_text(encoding="utf-8")) if STATE_FILE.exists() else []
 
-    previous_rows = []
-    if os.path.exists(STATE_FILE):
-        with open(STATE_FILE, "r", encoding="utf-8") as f:
-            previous_rows = json.load(f)
-
-    # Yeni eklenen veya durumu değişen satırları bul
-    new_or_changed = [r for r in current_rows if r not in previous_rows]
-
-    # Sadece dolu olmayan (available) bir değişiklik varsa bildir
-    interesting = [
-        r for r in new_or_changed
-        if "not longer available" not in r.lower() and "esauriti" not in r.lower()
-    ]
-
-    if previous_rows and interesting:
-        text = "🚨 Yeni CEnT@HOME Kontenjanı / Değişiklik:\n\n" + "\n\n".join(interesting) + f"\n\n🔗 {URL}"
-        notify_telegram(text)
-
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(current_rows, f, ensure_ascii=False, indent=2)
+    if current != previous:
+        STATE_FILE.write_text(
+            json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        lines = ["CEnT@CASA takviminde değişiklik algılandı:"]
+        for item in current[:15]:
+            lines.append(
+                f"• {item['data_test']} | {item['universita']} ({item['citta']}) - {item['stato']}"
+            )
+        notify_telegram("\n".join(lines))
+        print(f"Güncellendi. Kayıt sayısı: {len(current)}")
+    else:
+        print(f"Değişiklik yok. Kayıt sayısı: {len(current)}")
 
 
 if __name__ == "__main__":
     main()
     notify_telegram("Test bildirimi: CEnT@HOME takip botu calisiyor!")
+    
