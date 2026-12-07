@@ -25,8 +25,8 @@
     "regione": "VENETO",
     "citta": "PADOVA",
     "fine_iscrizioni": "11/12/2026",
-    "posti": "50",
-    "stato": "POSTI DISPONIBILI",
+    "posti": "---",
+    "stato": "POSTI ESAURITI",
     "data_test": "17/12/2026"
   },
   {
