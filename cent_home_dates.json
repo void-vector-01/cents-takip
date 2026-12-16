@@ -48,5 +48,15 @@
     "posti": "---",
     "stato": "POSTI ESAURITI",
     "data_test": "12/01/2027"
+  },
+  {
+    "modalita": "CENT@CASA",
+    "universita": "Politecnico di Milano",
+    "regione": "LOMBARDIA",
+    "citta": "MILANO",
+    "fine_iscrizioni": "06/01/2027",
+    "posti": "43",
+    "stato": "POSTI DISPONIBILI",
+    "data_test": "12/01/2027"
   }
 ]
