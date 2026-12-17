@@ -26,6 +26,15 @@ def translate_status(stato: str) -> str:
     return STATUS_MAP.get(cleaned.lower(), cleaned)
 
 
+def is_future_or_today(date_str: str) -> bool:
+    try:
+        test_date = datetime.strptime(date_str.strip(), "%d/%m/%Y").date()
+        today_it = datetime.now(ZoneInfo("Europe/Rome")).date()
+        return test_date >= today_it
+    except ValueError:
+        return True
+
+
 def notify_telegram(message: str) -> None:
     api_url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     requests.post(
@@ -48,6 +57,9 @@ def fetch_cent_casa_rows() -> list[dict[str, str]]:
     for tr in soup.select("table tr"):
         cols = [td.get_text(" ", strip=True) for td in tr.find_all(["td", "th"])]
         if len(cols) >= 8 and "CASA" in cols[0].upper():
+            data_test = cols[7]
+            if not is_future_or_today(data_test):
+                continue
             rows.append(
                 {
                     "modalita": cols[0],
@@ -57,7 +69,7 @@ def fetch_cent_casa_rows() -> list[dict[str, str]]:
                     "fine_iscrizioni": cols[4],
                     "posti": cols[5],
                     "stato": cols[6],
-                    "data_test": cols[7],
+                    "data_test": data_test,
                 }
             )
     return rows
