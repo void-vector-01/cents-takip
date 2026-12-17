@@ -45,8 +45,8 @@
     "regione": "LAZIO",
     "citta": "ROMA",
     "fine_iscrizioni": "06/01/2027",
-    "posti": "96",
-    "stato": "POSTI DISPONIBILI",
+    "posti": "---",
+    "stato": "POSTI ESAURITI",
     "data_test": "12/01/2027"
   },
   {
