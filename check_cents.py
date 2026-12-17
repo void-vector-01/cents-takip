@@ -13,9 +13,12 @@ STATE_FILE = Path("cent_home_dates.json")
 
 STATUS_MAP = {
     "disponibile": "Available",
+    "posti disponibili": "Available",
+    "posto disponibile": "Available",
     "esaurito": "Full",
     "posti esauriti": "Full",
     "non disponibile": "Unavailable",
+    "iscrizioni concluse": "Bookings Closed",
     "chiuso": "Closed",
     "aperto": "Open",
 }
@@ -30,7 +33,7 @@ def is_future_or_today(date_str: str) -> bool:
     try:
         test_date = datetime.strptime(date_str.strip(), "%d/%m/%Y").date()
         today_it = datetime.now(ZoneInfo("Europe/Rome")).date()
-        return test_date >= today_it
+        return test_date > today_it
     except ValueError:
         return True
 
