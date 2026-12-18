@@ -18,5 +18,15 @@
     "posti": "---",
     "stato": "POSTI ESAURITI",
     "data_test": "12/01/2027"
+  },
+  {
+    "modalita": "CENT@CASA",
+    "universita": "Università degli studi di Brescia",
+    "regione": "LOMBARDIA",
+    "citta": "BRESCIA",
+    "fine_iscrizioni": "06/01/2027",
+    "posti": "30",
+    "stato": "POSTI DISPONIBILI",
+    "data_test": "12/01/2027"
   }
 ]
