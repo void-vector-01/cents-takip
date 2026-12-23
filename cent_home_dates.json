@@ -1,6 +1,16 @@
 [
   {
     "modalita": "CENT@CASA",
+    "universita": "Università degli studi della Campania",
+    "regione": "CAMPANIA",
+    "citta": "CASERTA",
+    "fine_iscrizioni": "06/01/2027",
+    "posti": "22",
+    "stato": "POSTI DISPONIBILI",
+    "data_test": "12/01/2027"
+  },
+  {
+    "modalita": "CENT@CASA",
     "universita": "Sapienza Università di Roma",
     "regione": "LAZIO",
     "citta": "ROMA",
